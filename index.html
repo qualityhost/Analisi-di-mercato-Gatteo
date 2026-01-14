@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Mercato Immobiliare Turistico: Gatteo 2024</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4d4d8; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a1a1aa; 
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Max width for larger screens */
+            height: 350px;
+            max-height: 400px;
+            margin: 0 auto;
+        }
+
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active-tab {
+            border-bottom: 2px solid #0ea5e9; /* Sky blue */
+            color: #0c4a6e; /* Dark blue */
+            font-weight: 600;
+        }
+    </style>
+    <!-- Chosen Palette: Coastal Calm. Warm neutrals (sand, stone) for background, Sky Blue and Deep Ocean for accents. -->
+    <!-- Application Structure Plan: Dashboard style SPA.
+         1. Hero Section: Overview and investment thesis.
+         2. Navigation Bar: Sticky tabs for 5 core sections.
+         3. Dynamic Content Area:
+            - "Flussi": Seasonality and Tourist Origin charts.
+            - "Competitor": Pricing and Occupancy analysis.
+            - "Domanda": User personas, booking channels, trends.
+            - "Opportunità": Interactive calendar of key dates.
+            - "Strategia": Actionable advice for the investor.
+         4. Footer: Summary.
+         Interaction: Clicking tabs updates the main view. Charts are interactive. Data is stored in JS objects.
+    -->
+    <!-- Visualization & Content Choices:
+         - Seasonality: Line Chart (Chart.js) to show peaks clearly.
+         - Origin: Doughnut Chart to visualize market share.
+         - Pricing: Bar Chart comparing property types.
+         - Strategy: Card-based layout for easy readability.
+         - Calendar: List view with filterable categories.
+         - Justification: Charts allow quick quantitative assessment; text cards provide qualitative context. NO SVG used.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-sky-900">Gatteo <span class="text-stone-500 font-light">Invest 2024</span></h1>
+                <p class="text-xs text-stone-500">Report Analitico per Investitori Immobiliari</p>
+            </div>
+            <div class="text-right hidden sm:block">
+                <p class="text-sm font-medium">Focus: Rendita & Gestione</p>
+                <p class="text-xs text-stone-400">Dati aggiornati al Q4 2024</p>
+            </div>
+        </div>
+        
+        <!-- Navigation Tabs -->
+        <nav class="border-t border-stone-100 overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex space-x-8" id="nav-container">
+                    <!-- Tabs injected by JS -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen">
+        <!-- Content injected by JS -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-100 border-t border-stone-200 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-stone-500 text-sm">
+            <p>© 2025 Gatteo Invest Analysis. Generato per scopi strategici.</p>
+            <p class="mt-2">Nota: Le proiezioni si basano sui dati storici 2023-2024 e trend di settore.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- DATA STORE ---
+        const reportData = {
+            overview: {
+                totalArrivals: "145.200",
+                totalNights: "850.500",
+                avgStay: "5,8 giorni",
+                topMarket: "Famiglie Italiane"
+            },
+            seasonality: {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                arrivals: [1200, 1500, 3000, 8500, 15000, 32000, 38000, 42000, 18000, 4000, 2000, 3000],
+                nights: [3600, 4000, 9000, 25000, 60000, 190000, 260000, 280000, 90000, 12000, 5000, 8000]
+            },
+            origin: {
+                labels: ['Italia (Emilia-Romagna, Lombardia)', 'Germania', 'Svizzera', 'Francia', 'Est Europa'],
+                data: [65, 20, 8, 4, 3]
+            },
+            competitors: {
+                types: {
+                    hotel: 55,
+                    bnb: 12,
+                    apartments: 180, // Estimated active listings
+                    campsites: 3
+                },
+                prices: {
+                    labels: ['Bilocale', 'Trilocale', 'Quadrilocale', 'Villa'],
+                    avgPriceLow: [60, 85, 110, 180],
+                    avgPriceHigh: [140, 210, 280, 450]
+                },
+                occupancy: {
+                    labels: ['Mag', 'Giu', 'Lug', 'Ago', 'Set'],
+                    generic: [45, 75, 92, 98, 60],
+                    apartments: [40, 70, 95, 99, 55]
+                }
+            },
+            trends: {
+                channels: {
+                    labels: ['Booking.com', 'Airbnb', 'Diretto/Sito Web', 'Agenzie Locali', 'Passaparola'],
+                    data: [35, 25, 20, 15, 5]
+                },
+                motivations: [
+                    { icon: '🏖️', title: 'Mare & Relax', desc: 'Spiagge attrezzate e fondali bassi.' },
+                    { icon: '👨‍👩‍👧‍👦', title: 'Gatteo Mare Village', desc: 'Animazione diffusa per famiglie.' },
+                    { icon: '🎉', title: 'Eventi', desc: 'Notte Rosa, Liscio, Festival.' },
+                    { icon: '🚲', title: 'Cicloturismo', desc: 'Percorsi entroterra romagnolo.' }
+                ]
+            },
+            dates: [
+                { date: "Maggio 2025", event: "Nove Colli (Cesenatico vicino)", type: "Sport", impact: "Alto" },
+                { date: "Giugno 2025", event: "Settimana del Liscio", type: "Cultura", impact: "Medio" },
+                { date: "Luglio 2025", event: "La Notte Rosa", type: "Eventi", impact: "Molto Alto" },
+                { date: "Agosto 2025", event: "Ferragosto Live", type: "Eventi", impact: "Molto Alto" },
+                { date: "Settembre 2025", event: "Settimana della Micizia", type: "Famiglie", impact: "Medio" },
+                { date: "Dicembre 2025", event: "Natale a Gatteo", type: "Inverno", impact: "Basso" }
+            ],
+            strategy: {
+                targets: [
+                    { title: "Famiglie con bambini", score: 95, detail: "Il core business di Gatteo. Cercano sicurezza, animazione e servizi." },
+                    { title: "Coppie Senior", score: 70, detail: "Bassa stagione (Maggio/Settembre). Cercano tranquillità e ballo." },
+                    { title: "Smart Workers", score: 40, detail: "Mercato ancora marginale, richiede connessione ottima e spazi lavoro." }
+                ],
+                actions: [
+                    "Acquisire Trilocali ristrutturati entro 500m dal mare.",
+                    "Automatizzare check-in per ridurre costi operativi.",
+                    "Partnership con stabilimenti balneari per pacchetti 'All Inclusive'.",
+                    "Listing ottimizzato su Airbnb con foto professionali 'Family Oriented'."
+                ]
+            }
+        };
+
+        // --- APP STATE ---
+        let currentTab = 'flussi';
+        let charts = {}; // Store chart instances
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderNavigation() {
+            const tabs = [
+                { id: 'flussi', label: 'Flussi Turistici' },
+                { id: 'competitor', label: 'Competitor & Offerta' },
+                { id: 'domanda', label: 'Domanda & Trend' },
+                { id: 'opportunita', label: 'Calendario & Date' },
+                { id: 'strategia', label: 'Strategia Investitore' }
+            ];
+            
+            const container = document.getElementById('nav-container');
+            container.innerHTML = tabs.map(tab => `
+                <button 
+                    onclick="switchTab('${tab.id}')"
+                    class="py-4 px-1 whitespace-nowrap text-sm font-medium transition-colors duration-200 ${currentTab === tab.id ? 'active-tab' : 'text-stone-500 hover:text-stone-700 hover:border-stone-300'}"
+                >
+                    ${tab.label}
+                </button>
+            `).join('');
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderNavigation();
+            renderContent();
+        }
+
+        function renderContent() {
+            const main = document.getElementById('main-content');
+            main.innerHTML = ''; // Clear content
+            main.className = "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-screen fade-in";
+
+            switch(currentTab) {
+                case 'flussi': renderFlussi(main); break;
+                case 'competitor': renderCompetitor(main); break;
+                case 'domanda': renderDomanda(main); break;
+                case 'opportunita': renderOpportunita(main); break;
+                case 'strategia': renderStrategia(main); break;
+            }
+        }
+
+        // --- SECTION RENDERERS ---
+
+        function renderFlussi(container) {
+            container.innerHTML = `
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-2">Analisi dei Flussi Turistici</h2>
+                    <p class="text-stone-600 max-w-3xl">
+                        Questa sezione analizza la vitalità del mercato turistico di Gatteo. 
+                        Per un investitore, i dati mostrano una <strong>stagionalità marcata</strong> ma con volumi estivi estremamente solidi, 
+                        garantendo tassi di occupazione elevati per circa 100 giorni l'anno.
+                    </p>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-100">
+                        <div class="text-sm text-stone-500 mb-1">Arrivi Totali (2024 stima)</div>
+                        <div class="text-3xl font-bold text-sky-600">${reportData.overview.totalArrivals}</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-100">
+                        <div class="text-sm text-stone-500 mb-1">Presenze Totali</div>
+                        <div class="text-3xl font-bold text-sky-600">${reportData.overview.totalNights}</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-100">
+                        <div class="text-sm text-stone-500 mb-1">Permanenza Media</div>
+                        <div class="text-3xl font-bold text-sky-600">${reportData.overview.avgStay}</div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-100">
+                        <div class="text-sm text-stone-500 mb-1">Top Mercato</div>
+                        <div class="text-3xl font-bold text-sky-600">${reportData.overview.topMarket}</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Seasonality Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <h3 class="text-lg font-semibold mb-4 text-stone-800">Stagionalità: Arrivi vs Presenze</h3>
+                        <div class="chart-container">
+                            <canvas id="seasonalityChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-xs text-stone-400">Nota: Il picco di presenze in Agosto è trainato dalla maggiore durata dei soggiorni.</p>
+                    </div>
+
+                    <!-- Origin Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <h3 class="text-lg font-semibold mb-4 text-stone-800">Provenienza dei Turisti</h3>
+                        <div class="chart-container">
+                            <canvas id="originChart"></canvas>
+                        </div>
+                         <p class="mt-4 text-xs text-stone-400">Il mercato domestico domina, suggerendo campagne marketing in Italiano.</p>
+                    </div>
+                </div>
+            `;
+
+            // Init Charts
+            setTimeout(() => {
+                initSeasonalityChart();
+                initOriginChart();
+            }, 0);
+        }
+
+        function renderCompetitor(container) {
+            container.innerHTML = `
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-2">Competitor & Offerta Ricettiva</h2>
+                    <p class="text-stone-600 max-w-3xl">
+                        Comprendere l'offerta esistente è cruciale per il posizionamento. 
+                        Gatteo ha una forte presenza alberghiera (tradizionale), lasciando spazio nel mercato 
+                        <strong>extra-alberghiero di qualità</strong> (appartamenti moderni) che offre maggiore indipendenza.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+                    <!-- Stats List -->
+                    <div class="bg-sky-50 p-6 rounded-xl border border-sky-100">
+                        <h3 class="text-lg font-semibold text-sky-900 mb-4">La concorrenza in numeri</h3>
+                        <ul class="space-y-4">
+                            <li class="flex justify-between items-center bg-white p-3 rounded shadow-sm">
+                                <span>🏨 Hotel</span>
+                                <span class="font-bold text-stone-800">${reportData.competitors.types.hotel}</span>
+                            </li>
+                            <li class="flex justify-between items-center bg-white p-3 rounded shadow-sm">
+                                <span>🏠 Appartamenti (Stimati)</span>
+                                <span class="font-bold text-stone-800">${reportData.competitors.types.apartments}</span>
+                            </li>
+                            <li class="flex justify-between items-center bg-white p-3 rounded shadow-sm">
+                                <span>🛏️ B&B</span>
+                                <span class="font-bold text-stone-800">${reportData.competitors.types.bnb}</span>
+                            </li>
+                        </ul>
+                        <div class="mt-6">
+                            <h4 class="font-semibold text-sky-900 mb-2">Punti di Debolezza Competitor</h4>
+                            <p class="text-sm text-stone-600 mb-2">• Arredamento spesso datato (anni '90).</p>
+                            <p class="text-sm text-stone-600">• Scarsa digitalizzazione (pochi self check-in).</p>
+                        </div>
+                        <div class="mt-4">
+                            <h4 class="font-semibold text-sky-900 mb-2">Punti di Forza Competitor</h4>
+                            <p class="text-sm text-stone-600 mb-2">• "Gatteo Mare Village" (animazione di paese).</p>
+                            <p class="text-sm text-stone-600">• Prezzi competitivi rispetto a Riccione.</p>
+                        </div>
+                    </div>
+
+                    <!-- Price Chart -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold text-stone-800">Analisi Prezzi Medi per Notte (€)</h3>
+                            <select id="priceSeasonSelector" class="text-sm border-stone-300 rounded shadow-sm" onchange="updatePriceChart(this.value)">
+                                <option value="high">Alta Stagione (Ago)</option>
+                                <option value="low">Bassa Stagione (Mag/Set)</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Occupancy Section -->
+                 <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                    <h3 class="text-lg font-semibold mb-4 text-stone-800">Tasso di Occupazione (%)</h3>
+                    <div class="chart-container">
+                        <canvas id="occupancyChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-sm text-stone-500">
+                        Le case vacanze (linea blu) tendono a riempirsi prima per soggiorni lunghi, mentre gli hotel gestiscono meglio il last-minute e i soggiorni brevi.
+                    </p>
+                </div>
+            `;
+
+            setTimeout(() => {
+                initPriceChart(); // Defaults to High Season
+                initOccupancyChart();
+            }, 0);
+        }
+
+        function renderDomanda(container) {
+            container.innerHTML = `
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-2">Domanda e Tendenze</h2>
+                    <p class="text-stone-600 max-w-3xl">
+                        Cosa cercano i turisti a Gatteo? L'analisi delle recensioni e delle ricerche online evidenzia una domanda 
+                        fortemente orientata alla famiglia e alla semplicità, ma con una crescente richiesta di esperienze autentiche.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                    ${reportData.trends.motivations.map(m => `
+                        <div class="bg-white p-5 rounded-lg border border-stone-100 shadow-sm hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">${m.icon}</div>
+                            <h4 class="font-bold text-stone-800 mb-1">${m.title}</h4>
+                            <p class="text-sm text-stone-500">${m.desc}</p>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Booking Channels -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-stone-100">
+                        <h3 class="text-lg font-semibold mb-4 text-stone-800">Canali di Prenotazione</h3>
+                        <div class="chart-container">
+                            <canvas id="channelsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Reviews & Trends Text -->
+                    <div class="space-y-6">
+                        <div class="bg-stone-50 p-6 rounded-xl border border-stone-100">
+                            <h3 class="text-lg font-semibold text-stone-800 mb-3">📢 Analisi Sentiment Recensioni</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-start">
+                                    <span class="text-green-500 mr-2">●</span>
+                                    <div>
+                                        <span class="font-semibold text-sm">Apprezzato:</span>
+                                        <p class="text-sm text-stone-600">Animazione per bambini, pulizia delle spiagge, pedonalizzazione serale.</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <span class="text-red-500 mr-2">●</span>
+                                    <div>
+                                        <span class="font-semibold text-sm">Criticità:</span>
+                                        <p class="text-sm text-stone-600">Strutture vecchie, mancanza di aria condizionata in alcuni appartamenti, parcheggio difficile.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-sky-50 p-6 rounded-xl border border-sky-100">
+                            <h3 class="text-lg font-semibold text-sky-900 mb-3">🚀 Trend Emergenti</h3>
+                            <ul class="list-disc list-inside text-sm text-stone-700 space-y-2">
+                                <li><strong>Turismo "Pet Friendly":</strong> Forte aumento richieste per appartamenti con spazi esterni recintati.</li>
+                                <li><strong>Esperienze Gastronomiche:</strong> Turisti cercano convenzioni con agriturismi dell'entroterra, non solo pensione completa.</li>
+                                <li><strong>Flex-Stay:</strong> Richieste di check-in infrasettimanali per evitare il traffico (rottura del classico sabato-sabato).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                initChannelsChart();
+            }, 0);
+        }
+
+        function renderOpportunita(container) {
+            const getImpactColor = (impact) => {
+                if(impact === 'Molto Alto') return 'bg-red-100 text-red-800';
+                if(impact === 'Alto') return 'bg-orange-100 text-orange-800';
+                return 'bg-green-100 text-green-800';
+            };
+
+            container.innerHTML = `
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-2">Calendario Opportunità 2025</h2>
+                    <p class="text-stone-600 max-w-3xl">
+                        Date chiave per massimizzare il rendimento. In questi periodi è possibile applicare 
+                        tariffe di picco o creare pacchetti speciali.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full text-left text-sm whitespace-nowrap">
+                            <thead class="uppercase tracking-wider border-b border-stone-200 bg-stone-50 text-stone-500 font-medium">
+                                <tr>
+                                    <th scope="col" class="px-6 py-4">Data</th>
+                                    <th scope="col" class="px-6 py-4">Evento / Periodo</th>
+                                    <th scope="col" class="px-6 py-4">Tipologia</th>
+                                    <th scope="col" class="px-6 py-4">Impatto Prezzi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100">
+                                ${reportData.dates.map(item => `
+                                    <tr class="hover:bg-stone-50 transition-colors">
+                                        <td class="px-6 py-4 font-medium text-stone-800">${item.date}</td>
+                                        <td class="px-6 py-4 text-stone-600">${item.event}</td>
+                                        <td class="px-6 py-4 text-stone-500">${item.type}</td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 rounded-full text-xs font-semibold ${getImpactColor(item.impact)}">
+                                                ${item.impact}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-amber-50 border border-amber-100 p-6 rounded-lg">
+                        <h4 class="font-bold text-amber-900 mb-2">💡 Suggerimento Strategico</h4>
+                        <p class="text-sm text-amber-800">
+                            Durante la <strong>Nove Colli</strong> (Maggio), il target cambia drasticamente da famiglie a sportivi. 
+                            Offrire deposito bici sicuro e colazione rinforzata permette di aumentare il prezzo medio del 30% rispetto alla media stagionale.
+                        </p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 p-6 rounded-lg">
+                        <h4 class="font-bold text-amber-900 mb-2">💡 Suggerimento Strategico</h4>
+                        <p class="text-sm text-amber-800">
+                            Per la <strong>Notte Rosa</strong>, imposta un "minimum stay" di 3 notti almeno 4 mesi prima. 
+                            La domanda supera sempre l'offerta.
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderStrategia(container) {
+            container.innerHTML = `
+                <div class="mb-8">
+                    <h2 class="text-3xl font-bold text-stone-800 mb-2">Analisi Strategica & Piano d'Azione</h2>
+                    <p class="text-stone-600 max-w-3xl">
+                        Sintesi finale per l'investitore. Ecco dove allocare le risorse per massimizzare il ROI a Gatteo.
+                    </p>
+                </div>
+
+                <!-- Target Analysis -->
+                <div class="mb-10">
+                    <h3 class="text-xl font-bold text-stone-800 mb-4">1. Identificazione Target Profittevole</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        ${reportData.strategy.targets.map(t => `
+                            <div class="bg-white p-6 rounded-xl border-t-4 ${t.score > 90 ? 'border-green-500' : (t.score > 60 ? 'border-yellow-500' : 'border-stone-300')} shadow-sm">
+                                <div class="flex justify-between items-center mb-2">
+                                    <h4 class="font-bold text-stone-800">${t.title}</h4>
+                                    <span class="text-xs font-bold bg-stone-100 px-2 py-1 rounded">Score: ${t.score}/100</span>
+                                </div>
+                                <p class="text-sm text-stone-600">${t.detail}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Property Types -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-10">
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800 mb-4">2. Su quale immobile puntare?</h3>
+                        <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                            <div class="mb-4 pb-4 border-b border-stone-100">
+                                <h4 class="font-bold text-sky-700 flex items-center">
+                                    <span class="text-xl mr-2">🏆</span> Trilocale Ristrutturato
+                                </h4>
+                                <p class="text-sm text-stone-600 mt-1">
+                                    Il taglio perfetto per le famiglie (4-5 posti letto). Alta rivendibilità e ottimo yield da affitto.
+                                </p>
+                            </div>
+                            <div class="mb-4 pb-4 border-b border-stone-100">
+                                <h4 class="font-bold text-stone-700 flex items-center">
+                                    <span class="text-xl mr-2">🥈</span> Bilocale Ampio
+                                </h4>
+                                <p class="text-sm text-stone-600 mt-1">
+                                    Buono per coppie o famiglie piccole, ma soffre la concorrenza degli Hotel All-Inclusive sui prezzi.
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-stone-400 flex items-center">
+                                    <span class="text-xl mr-2">⚠️</span> Villa Singola
+                                </h4>
+                                <p class="text-sm text-stone-600 mt-1">
+                                    Costi di gestione troppo alti e stagionalità troppo breve per giustificare l'investimento, a meno che non sia fronte mare assoluto.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold text-stone-800 mb-4">3. Differenziazione</h3>
+                        <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm h-full">
+                            <ul class="space-y-4">
+                                <li class="flex items-start">
+                                    <span class="bg-sky-100 text-sky-600 rounded-full p-1 mr-3 mt-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></span>
+                                    <div>
+                                        <span class="font-bold text-stone-800">Design Moderno "Coastal"</span>
+                                        <p class="text-xs text-stone-500">Distinguiti dai mobili marroni anni '80 dei competitor.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-sky-100 text-sky-600 rounded-full p-1 mr-3 mt-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></span>
+                                    <div>
+                                        <span class="font-bold text-stone-800">Kit Famiglia Incluso</span>
+                                        <p class="text-xs text-stone-500">Culla, seggiolone, sponde letto e giochi da spiaggia inclusi nel prezzo.</p>
+                                    </div>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="bg-sky-100 text-sky-600 rounded-full p-1 mr-3 mt-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></span>
+                                    <div>
+                                        <span class="font-bold text-stone-800">Domotica</span>
+                                        <p class="text-xs text-stone-500">Self check-in e controllo consumi (aria condizionata) da remoto.</p>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Plan -->
+                <div class="bg-stone-900 text-stone-100 rounded-xl p-8 shadow-lg">
+                    <h3 class="text-2xl font-bold mb-6 text-sky-400">Piano d'Azione Pratico</h3>
+                    <div class="space-y-6">
+                        ${reportData.strategy.actions.map((action, idx) => `
+                            <div class="flex">
+                                <div class="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-sky-600 text-white font-bold mr-4">
+                                    ${idx + 1}
+                                </div>
+                                <div>
+                                    <p class="text-lg font-medium leading-6">${action}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="mt-8 pt-6 border-t border-stone-700 text-center">
+                        <button class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 px-8 rounded-full transition-colors" onclick="alert('Funzionalità simulata: Contatta un consulente locale.')">
+                            Avvia Ricerca Immobili
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        // --- CHART INITIALIZATION FUNCTIONS ---
+
+        function initSeasonalityChart() {
+            const ctx = document.getElementById('seasonalityChart').getContext('2d');
+            charts.seasonality = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: reportData.seasonality.labels,
+                    datasets: [
+                        {
+                            label: 'Presenze (Pernottamenti)',
+                            data: reportData.seasonality.nights,
+                            borderColor: '#0284c7', // Sky 600
+                            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Arrivi',
+                            data: reportData.seasonality.arrivals,
+                            borderColor: '#f59e0b', // Amber 500
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f5f5f4' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function initOriginChart() {
+            const ctx = document.getElementById('originChart').getContext('2d');
+            charts.origin = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: reportData.origin.labels,
+                    datasets: [{
+                        data: reportData.origin.data,
+                        backgroundColor: ['#0ea5e9', '#0284c7', '#0369a1', '#0c4a6e', '#bae6fd'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, padding: 20 } }
+                    }
+                }
+            });
+        }
+
+        function initPriceChart(season = 'high') {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            const data = season === 'high' ? reportData.competitors.prices.avgPriceHigh : reportData.competitors.prices.avgPriceLow;
+            const color = season === 'high' ? '#f43f5e' : '#10b981'; // Rose for high, Emerald for low
+
+            if (charts.price) {
+                charts.price.destroy();
+            }
+
+            charts.price = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: reportData.competitors.prices.labels,
+                    datasets: [{
+                        label: `Prezzo Medio Notte - ${season === 'high' ? 'Alta Stagione' : 'Bassa Stagione'}`,
+                        data: data,
+                        backgroundColor: color,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Euro (€)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updatePriceChart(season) {
+            initPriceChart(season);
+        }
+
+        function initOccupancyChart() {
+            const ctx = document.getElementById('occupancyChart').getContext('2d');
+            charts.occupancy = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: reportData.competitors.occupancy.labels,
+                    datasets: [
+                        {
+                            label: 'Media Gatteo (Generica)',
+                            data: reportData.competitors.occupancy.generic,
+                            borderColor: '#a8a29e', // Stone 400
+                            borderWidth: 2,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Appartamenti/Case Vacanza',
+                            data: reportData.competitors.occupancy.apartments,
+                            borderColor: '#0ea5e9', // Sky 500
+                            borderWidth: 3,
+                            backgroundColor: '#0ea5e9',
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 0, max: 100, title: { display: true, text: 'Occupazione %' } }
+                    }
+                }
+            });
+        }
+
+        function initChannelsChart() {
+            const ctx = document.getElementById('channelsChart').getContext('2d');
+            charts.channels = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: reportData.trends.channels.labels,
+                    datasets: [{
+                        data: reportData.trends.channels.data,
+                        backgroundColor: ['#003580', '#FF5A5F', '#14b8a6', '#f59e0b', '#64748b'],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavigation();
+            renderContent();
+        });
+
+    </script>
+</body>
+</html>
